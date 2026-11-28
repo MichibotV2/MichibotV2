@@ -2,8 +2,12 @@
 .env
 .env.local
 package-lock.json
-michibotv2-47cd15ffbda9.json
+# old Google Cloud key (TTS was removed): delete the file; keep this line until then
+michibotv2-*.json
 *.txt
-tts-output.mp3
 /dist
 michibot.tar
+# runtime data
+/data/*.sqlite
+/tmp
+/coverage
