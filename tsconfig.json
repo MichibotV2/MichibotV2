@@ -1,14 +1,19 @@
 {
+  // Used by the editor, `npm run typecheck` and ts-jest (covers src + tests).
+  // `npm run build` uses tsconfig.build.json (src only).
   "compilerOptions": {
-    "target": "es2017",
+    "target": "ES2023",
+    "lib": ["ES2023"],
     "module": "commonjs",
     "moduleResolution": "node",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
     "outDir": "./dist",
-    "rootDir": "./src"
+    "types": ["node", "jest"]
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "tmp"]
+  "include": ["src/**/*", "tests/**/*"],
+  "exclude": ["node_modules", "dist"]
 }

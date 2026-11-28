@@ -1,20 +1,17 @@
-# Use a lightweight Node.js base image optimized for ARM
-FROM node:18-bullseye-slim
+# NOTE: Node 24+ publishes no linux/arm/v7 image. Building this for the 32-bit
+# Raspberry Pi (deploy.yml) needs a 64-bit (arm64) OS or a Node 22 image.
+FROM node:26-slim
 
-# Set the working directory inside the container
 WORKDIR /usr/src/app
 
-# Copia los archivos necesarios para instalar dependencias
+# Install dependencies first to take advantage of layer caching
 COPY package*.json ./
-
-# Instala dependencias
 RUN npm install
 
-# Copia el resto del código (excluido lo que está en .dockerignore)
+# Copy the rest of the code (minus what is in .dockerignore) and compile it
 COPY . .
-
-# Compila el código TypeScript
 RUN npm run build
 
-# Define el comando para ejecutar la aplicación
+EXPOSE 8081
+
 CMD ["npm", "run", "start"]

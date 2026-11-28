@@ -53,16 +53,13 @@ jobs:
             docker stop michibot || true
             docker rm michibot || true
             
-            # Create credentials file
-            echo '${{ secrets.GOOGLE_APPLICATION_JSON }}' > /home/alvaro/${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
 
             # Run the new container
             docker run -d --network nginx-proxy-network --name michibot -p 8080:3000 \
               -e CLIENT_ID=${{ secrets.CLIENT_ID }} \
               -e TOKEN=${{ secrets.TOKEN }} \
+              -e BOT_API_SECRET=${{ secrets.BOT_API_SECRET }} \
               -e BOT_ID=${{ secrets.BOT_ID }} \
-              -e OAUTH_GOOGLE=${{ secrets.OAUTH_GOOGLE }} \
-              -e GOOGLE_APPLICATION_CREDENTIALS="${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}" \
               michibot:latest
 
             echo "Deployment complete!"

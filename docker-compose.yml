@@ -6,10 +6,9 @@ services:
     environment:
       CLIENT_ID: ${CLIENT_ID}
       TOKEN: ${TOKEN}
-      BOT_ID: ${BOT_ID}
-      OAUTH_GOOGLE: ${OAUTH_GOOGLE}
-      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS}
+      BOT_API_SECRET: ${BOT_API_SECRET}
+      DEV_GUILD_ID: ${DEV_GUILD_ID:-}
     volumes:
-      - ./logs:/usr/src/app/logs # Ejemplo: guardar logs en el host
+      - ./data:/usr/src/app/data # keep the SQLite database on the host
     ports:
-      - "8080:8080" # Cambia el puerto si tu bot usa uno
+      - "8081:8081"

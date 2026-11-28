@@ -1,4 +1,7 @@
+# Used by `npm run docker:dev`, which also passes `--env-file .env.local`
+# so the ${...} values in docker-compose.yml are read from .env.local.
 services:
   michibot-v2:
+    restart: "no"
     env_file:
       - .env.local
