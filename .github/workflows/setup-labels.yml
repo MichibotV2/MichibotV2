@@ -1,0 +1,35 @@
+name: Set up issue labels
+
+# Run once (Actions → "Set up issue labels" → Run workflow) to create the labels
+# the Claude workflows use. Safe to re-run: existing labels are updated.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create or update labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          label() { gh label create "$1" --color "$2" --description "$3" --force; }
+
+          label "triage:doable"      "0e8a16" "Claude triage: clear and doable as written"
+          label "triage:needs-info"  "fbca04" "Claude triage: unclear, see the questions in the comments"
+          label "triage:not-planned" "cfd3d7" "Claude triage: out of scope, duplicate or against the project rules"
+
+          label "priority:high"      "b60205" "Broken startup, login, sound playback, or security"
+          label "priority:medium"    "d93f0b" "User-visible feature or bug"
+          label "priority:low"       "c2e0c6" "Docs, refactors, nice-to-haves"
+
+          label "size:S"             "bfdadc" "About an hour, 1-2 files"
+          label "size:M"             "7fc8cf" "A feature over several files plus tests"
+          label "size:L"             "1d76db" "Several areas or needs design; consider splitting"
+
+          label "claude:implement"   "5319e7" "Maintainers: add this to have Claude implement the issue and open a PR"
