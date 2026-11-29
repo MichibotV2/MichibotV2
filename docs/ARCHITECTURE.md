@@ -194,6 +194,7 @@ src/
 ├── api/                        HTTP API, called only by the dashboard's server
 │   ├── index.ts                startApi(): listen on the port
 │   ├── app.ts                  createApp(client, { apiSecret }): builds the Express app (used by tests)
+│   ├── openapi.ts              OpenAPI spec shown as Swagger UI at /docs (update with every route change)
 │   ├── types.ts                ★ Request/response shapes (the contract with the dashboard)
 │   ├── middleware/
 │   │   ├── requireApiKey.ts    401 unless `Authorization: Bearer <BOT_API_SECRET>`
