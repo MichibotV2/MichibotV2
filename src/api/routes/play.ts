@@ -3,6 +3,7 @@ import { Router } from "express";
 import { connectToChannel, isKnownSound, playSound } from "../../voice";
 import { PlayRequest } from "../types";
 
+/** Route that plays a sound in a voice channel on behalf of a Discord user. */
 export const playRouter = (client: Client) => {
   const router = Router();
 

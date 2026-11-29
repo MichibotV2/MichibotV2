@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { listSounds } from "../../voice";
 
+/** Route that lists the available sound files. */
 export const soundsRouter = () => {
   const router = Router();
 

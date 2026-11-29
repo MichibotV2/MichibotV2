@@ -19,4 +19,5 @@ export const listSounds = async (): Promise<string[]> => {
 export const isKnownSound = async (name: unknown): Promise<boolean> =>
   typeof name === "string" && (await listSounds()).includes(name);
 
+/** Absolute path of a sound file (validate the name with isKnownSound first). */
 export const soundPath = (name: string) => path.join(config.sounds.dir, name);
