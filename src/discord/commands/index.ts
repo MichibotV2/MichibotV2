@@ -1,13 +1,14 @@
 import { create } from "./create";
 import { join } from "./join";
 import { ping } from "./ping";
+import { soundboard } from "./soundboard";
 import { Command } from "./types";
 
 /**
  * Every slash command the bot supports.
  * To add one: create a file in this folder exporting a `Command`, then add it here.
  */
-export const commands: Command[] = [ping, join, create];
+export const commands: Command[] = [ping, join, create, soundboard];
 
 /** Finds a registered slash command by name, or undefined if there is none. */
 export const findCommand = (name: string) =>

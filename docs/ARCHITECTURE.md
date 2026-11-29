@@ -19,7 +19,7 @@ How the Michibot system fits together, how each part is organized, and where to 
 
 Michibot is a cat-themed Discord bot. People use it in two ways:
 
-1. **In Discord:** slash commands (`/ping`, `/join`, `/create`). The bot also meows on its own when someone joins or leaves a voice channel.
+1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/soundboard`). The bot also meows on its own when someone joins or leaves a voice channel.
 2. **On the web:** a soundboard where you sign in with Discord, pick a server and a voice channel, and click a sound. The bot joins that channel and plays it.
 
 The system is three repositories:
@@ -179,9 +179,13 @@ src/
 │   │   ├── index.ts            ★ Command registry: add new commands here
 │   │   ├── ping.ts
 │   │   ├── join.ts
-│   │   └── create.ts
+│   │   ├── create.ts
+│   │   └── soundboard.ts       /soundboard: button per sound (customId `sound:<file>`)
+│   ├── buttons/                Button click handlers, routed by customId prefix
+│   │   ├── index.ts            ★ Button registry: add new prefixes (e.g. `guess:`) here
+│   │   └── sound.ts            `sound:` buttons: join the clicker's channel, play, leave
 │   └── events/                 One file per Discord event handler
-│       ├── interactionCreate.ts   Routes slash commands to commands/
+│       ├── interactionCreate.ts   Routes slash commands to commands/ and buttons to buttons/
 │       └── voiceStateUpdate.ts    Join/leave meows
 │
 ├── voice/                      Audio and voice connections (no Discord commands here)
