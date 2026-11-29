@@ -19,7 +19,7 @@ How the Michibot system fits together, how each part is organized, and where to 
 
 Michibot is a cat-themed Discord bot. People use it in two ways:
 
-1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/soundboard`). The bot also meows on its own when someone joins or leaves a voice channel.
+1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/michi`, `/feed`, `/pet`, `/rename`, `/soundboard`). The bot also meows on its own when someone joins or leaves a voice channel.
 2. **On the web:** a soundboard where you sign in with Discord, pick a server and a voice channel, and click a sound. The bot joins that channel and plays it.
 
 The system is three repositories:
@@ -180,6 +180,8 @@ src/
 │   │   ├── ping.ts
 │   │   ├── join.ts
 │   │   ├── create.ts
+│   │   ├── michi.ts, feed.ts, pet.ts, rename.ts   Michi care (thin: rules are in game/)
+│   │   ├── michiHelpers.ts     getCallerMichi(): load the caller's User or ask for /create
 │   │   └── soundboard.ts       /soundboard: button per sound (customId `sound:<file>`)
 │   ├── buttons/                Button click handlers, routed by customId prefix
 │   │   ├── index.ts            ★ Button registry: add new prefixes (e.g. `guess:`) here
@@ -187,6 +189,10 @@ src/
 │   └── events/                 One file per Discord event handler
 │       ├── interactionCreate.ts   Routes slash commands to commands/ and buttons to buttons/
 │       └── voiceStateUpdate.ts    Join/leave meows
+│
+├── game/                       Pure Michi care rules (decay, cooldowns, XP): no Discord, no DB
+│   ├── index.ts
+│   └── rules.ts                ★ All tuning numbers (GAME) + applyDecay/feed/pet
 │
 ├── voice/                      Audio and voice connections (no Discord commands here)
 │   ├── index.ts                Public exports of the module
@@ -227,13 +233,15 @@ Modules depend in one direction only:
 ```mermaid
 flowchart TD
     index[index.ts] --> discord & api & db & config
-    discord[discord/] --> voice & db & config
+    discord[discord/] --> voice & db & game & config
     api[api/] --> voice & config
     voice[voice/] --> config
     db[db/] --> config
+    game[game/]
     config[config.ts]
 ```
 
+- `game/` is pure TypeScript: it imports nothing from the project. Commands load the `User`, call a rule with `new Date()`, and save the result.
 - `voice/` and `db/` never import from `discord/` or `api/`. They are building blocks that both the bot and the API use.
 - `api/` doesn't import `discord/` code. It receives the `Client` and the secret as function arguments (`createApp(client, { apiSecret })`), which is what lets the tests pass in a fake client.
 - Only `config.ts` reads `process.env`. If you need a new setting, add it there.
@@ -247,8 +255,14 @@ There is one table, created and kept up to date automatically by `sequelize.sync
 | --- | --- | --- |
 | `id` | string, PK | Discord user ID |
 | `michiName` | string | defaults to `"DefaultMichi"` on `/create` |
-| `currency` | integer | default 0 (not used yet) |
-| `level` | integer | default 1 (not used yet) |
+| `currency` | integer | default 0, coins from `/feed` and `/pet` |
+| `level` | integer | default 1, derived from `xp` and kept for sorting |
+| `xp` | integer | total XP, default 0 |
+| `fullness` | integer | 0-100 (100 = best), the value at `lastFedAt`; default 80 |
+| `happiness` | integer | 0-100, the value at `lastPetAt`; default 80 |
+| `lastFedAt`, `lastPetAt` | datetime, nullable | null = no decay yet |
+
+Decay is computed when stats are read (`applyDecay`); only `/feed` and `/pet` write.
 | `createdAt`, `updatedAt` | datetime | added by Sequelize |
 
 Model attributes are declared with `declare` (`declare michiName: string`), **not** as class fields. Class fields would shadow Sequelize's getters and every value would read as `undefined`.
@@ -451,7 +465,6 @@ Add it to `config` in `src/config.ts` (reading from `process.env` with a default
 - There's no rate limiting: a signed-in user can spam `/api/bot/play` (the UI waits 1 s between clicks, but the API doesn't enforce it).
 - `POST /play` disconnects the bot after the sound. If the bot was in that guild because of `/join`, the connection is destroyed and the inactivity monitor stops too.
 - The join/leave meows keep the bot in the channel; nothing makes it leave later.
-- `currency` and `level` exist on `User` but nothing changes them yet.
 - The cat GIFs on the soundboard are hard-coded Giphy URLs in `SoundBoard.tsx`.
 - Production deployment (Raspberry Pi, `deploy.yml`) is not covered here. Its port settings don't match the code yet, and Node 26 has no 32-bit ARM Docker image.
 
