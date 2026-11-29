@@ -29,3 +29,14 @@ export interface HealthDto {
   status: "ok";
   discord: "ready" | "starting";
 }
+
+/** GET /leaderboard?guildId=<id>: top Michis among the guild's members */
+export interface LeaderboardEntryDto {
+  userId: string;
+  michiName: string;
+  level: number;
+  xp: number;
+  currency: number;
+  /** 1 = best; always distinct (ties are broken by user id) */
+  rank: number;
+}
