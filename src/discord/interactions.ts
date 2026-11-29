@@ -1,13 +1,13 @@
 import {
-  ChatInputCommandInteraction,
   GuildMember,
   MessageFlags,
+  RepliableInteraction,
   VoiceBasedChannel,
 } from "discord.js";
 
-/** The voice channel the user who ran the command is in, if any. */
+/** The voice channel the user who triggered the interaction (command or button) is in, if any. */
 export const getMemberVoiceChannel = (
-  interaction: ChatInputCommandInteraction,
+  interaction: RepliableInteraction,
 ): VoiceBasedChannel | null =>
   (interaction.member as GuildMember | null)?.voice?.channel ?? null;
 
@@ -17,7 +17,7 @@ export const getMemberVoiceChannel = (
  * `ephemeral` (only visible to the user) only applies to the first reply.
  */
 export const reply = async (
-  interaction: ChatInputCommandInteraction,
+  interaction: RepliableInteraction,
   content: string,
   ephemeral = false,
 ) => {

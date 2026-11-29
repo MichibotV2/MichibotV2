@@ -5,6 +5,7 @@ import { michi } from "./michi";
 import { pet } from "./pet";
 import { rename } from "./rename";
 import { ping } from "./ping";
+import { soundboard } from "./soundboard";
 import { Command } from "./types";
 
 /**
@@ -19,6 +20,7 @@ export const commands: Command[] = [
   feed,
   pet,
   rename,
+  soundboard,
 ];
 
 /** Finds a registered slash command by name, or undefined if there is none. */

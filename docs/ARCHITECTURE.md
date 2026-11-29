@@ -19,7 +19,7 @@ How the Michibot system fits together, how each part is organized, and where to 
 
 Michibot is a cat-themed Discord bot. People use it in two ways:
 
-1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/michi`, `/feed`, `/pet`, `/rename`). The bot also meows on its own when someone joins or leaves a voice channel.
+1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/michi`, `/feed`, `/pet`, `/rename`, `/soundboard`). The bot also meows on its own when someone joins or leaves a voice channel.
 2. **On the web:** a soundboard where you sign in with Discord, pick a server and a voice channel, and click a sound. The bot joins that channel and plays it.
 
 The system is three repositories:
@@ -181,9 +181,13 @@ src/
 │   │   ├── join.ts
 │   │   ├── create.ts
 │   │   ├── michi.ts, feed.ts, pet.ts, rename.ts   Michi care (thin: rules are in game/)
-│   │   └── michiHelpers.ts     getCallerMichi(): load the caller's User or ask for /create
+│   │   ├── michiHelpers.ts     getCallerMichi(): load the caller's User or ask for /create
+│   │   └── soundboard.ts       /soundboard: button per sound (customId `sound:<file>`)
+│   ├── buttons/                Button click handlers, routed by customId prefix
+│   │   ├── index.ts            ★ Button registry: add new prefixes (e.g. `guess:`) here
+│   │   └── sound.ts            `sound:` buttons: join the clicker's channel, play, leave
 │   └── events/                 One file per Discord event handler
-│       ├── interactionCreate.ts   Routes slash commands to commands/
+│       ├── interactionCreate.ts   Routes slash commands to commands/ and buttons to buttons/
 │       └── voiceStateUpdate.ts    Join/leave meows
 │
 ├── game/                       Pure Michi care rules (decay, cooldowns, XP): no Discord, no DB
