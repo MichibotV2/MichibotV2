@@ -1,0 +1,53 @@
+name: Claude triage
+
+# Claude comments on open issues (doable? plan, size, priority) and labels them.
+# It never changes code. Rules: CLAUDE.md → "Triage".
+#
+# - New issues from people with write access are triaged right away.
+#   (Issues opened by anyone else are skipped by the action and picked up by the weekly sweep.)
+# - The weekly sweep, or Actions → "Claude triage" → Run workflow, triages up to 5
+#   open issues that have no triage:* label yet.
+
+on:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: "0 8 * * 1" # Mondays 08:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: claude-triage
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Only the issue NUMBER goes into the prompt; Claude reads the issue
+          # itself and treats its text as data (anyone can write issue text).
+          prompt: |
+            REPO: ${{ github.repository }}
+            EVENT: ${{ github.event_name }}
+            ISSUE NUMBER: ${{ github.event.issue.number }}
+
+            Triage issues by following the "Triage" section of CLAUDE.md exactly.
+            - If ISSUE NUMBER is set, triage only that issue.
+            - Otherwise run `gh issue list --state open --limit 100 --json number,title,labels,createdAt`
+              and triage the issues that have no label starting with "triage:", oldest first,
+              at most 5 in this run.
+            Do not edit files, create branches, open PRs or close issues.
+          # "default" permission mode: only the tools listed below can run.
+          claude_args: |
+            --permission-mode default
+            --max-turns 40
+            --allowedTools "Read,Glob,Grep,Bash(gh issue view:*),Bash(gh issue list:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh label list:*),Bash(gh search issues:*)"
