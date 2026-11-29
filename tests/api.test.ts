@@ -186,4 +186,21 @@ describe("HTTP API", () => {
       expect(playSound).not.toHaveBeenCalled();
     });
   });
+
+  describe("GET /docs", () => {
+    it("requires the API key", async () => {
+      const res = await request(
+        createApp(fakeClient(), { apiSecret: SECRET }),
+      ).get("/docs/");
+      expect(res.status).toBe(401);
+    });
+
+    it("serves Swagger UI with the key", async () => {
+      const res = await request(createApp(fakeClient(), { apiSecret: SECRET }))
+        .get("/docs/")
+        .set(AUTH);
+      expect(res.status).toBe(200);
+      expect(res.text).toContain("swagger-ui");
+    });
+  });
 });

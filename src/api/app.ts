@@ -1,5 +1,7 @@
 import { Client } from "discord.js";
 import express from "express";
+import swaggerUi from "swagger-ui-express";
+import { openApiSpec } from "./openapi";
 import { requireApiKey } from "./middleware/requireApiKey";
 import { requireReady } from "./middleware/requireReady";
 import { guildsRouter } from "./routes/guilds";
@@ -41,6 +43,9 @@ export const createApp = (client: Client, { apiSecret }: AppOptions) => {
   });
 
   app.use(requireApiKey(apiSecret));
+
+  // Swagger UI: behind the API key like everything else (served from local files)
+  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
   app.use("/audios", soundsRouter());
   app.use("/guilds", requireReady(client), guildsRouter(client));

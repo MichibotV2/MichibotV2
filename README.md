@@ -73,6 +73,7 @@ The bot refuses to start, with a clear error, if `TOKEN`, `CLIENT_ID` or `BOT_AP
   curl -X POST http://localhost:8081/play -H "Authorization: Bearer $S" -H "Content-Type: application/json" \
        -d '{"userId":"<yourDiscordUserId>","channelId":"<voiceChannelId>","sound":"meow.mp3"}'
   ```
+  Swagger UI with all endpoints is at `http://localhost:8081/docs/` (it also needs the Bearer secret, e.g. via a header-injecting browser extension; the spec lives in [src/api/openapi.ts](src/api/openapi.ts)).
   To get IDs in Discord, turn on Settings → Advanced → Developer Mode, then right-click a user or channel → Copy ID.
 - **With the UI:** run [michibot-dashboard](../michibot-dashboard) (`npm run dev`) and open `http://localhost:3000`.
 
