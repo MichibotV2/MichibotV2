@@ -9,6 +9,7 @@ import { Command } from "./types";
  */
 export const commands: Command[] = [ping, join, create];
 
+/** Finds a registered slash command by name, or undefined if there is none. */
 export const findCommand = (name: string) =>
   commands.find((command) => command.data.name === name);
 

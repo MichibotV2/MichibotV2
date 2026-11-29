@@ -63,5 +63,6 @@ export const startInactivityMonitor = (
   monitors.set(guildId, stop);
 };
 
+/** Stops the inactivity monitor of a guild, if one is running. */
 export const stopInactivityMonitor = (guildId: string) =>
   monitors.get(guildId)?.();

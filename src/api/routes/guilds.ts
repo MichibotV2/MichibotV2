@@ -2,6 +2,7 @@ import { ChannelType, Client } from "discord.js";
 import { Router } from "express";
 import { GuildDto } from "../types";
 
+/** Routes that list the guilds (and their voice channels) the bot is in. */
 export const guildsRouter = (client: Client) => {
   const router = Router();
 
