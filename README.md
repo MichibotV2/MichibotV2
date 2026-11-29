@@ -63,7 +63,7 @@ The bot refuses to start, with a clear error, if `TOKEN`, `CLIENT_ID` or `BOT_AP
 
 ## Trying it out
 
-- **Discord:** `/ping`, `/join` (the bot stays and meows at people who are quiet for 90 s), `/create` (your Michi profile). Join or leave a voice channel to hear a meow.
+- **Discord:** `/ping`, `/join` (the bot stays and meows at people who are quiet for 90 s), `/create` (your Michi profile), `/michi` (see its level, hunger, happiness and coins), `/feed` (1 h cooldown), `/pet` (10 min cooldown) and `/rename <name>`. Join or leave a voice channel to hear a meow.
 - **API:** every route except `/health` needs `Authorization: Bearer <BOT_API_SECRET>`.
   ```bash
   curl http://localhost:8081/health
