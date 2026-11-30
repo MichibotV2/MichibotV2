@@ -19,7 +19,7 @@ How the Michibot system fits together, how each part is organized, and where to 
 
 Michibot is a cat-themed Discord bot. People use it in two ways:
 
-1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/michi`, `/feed`, `/pet`, `/rename`, `/soundboard`). The bot also meows on its own when someone joins or leaves a voice channel.
+1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/michi`, `/feed`, `/pet`, `/rename`, `/leaderboard`, `/soundboard`). The bot also meows on its own when someone joins or leaves a voice channel.
 2. **On the web:** a soundboard where you sign in with Discord, pick a server and a voice channel, and click a sound. The bot joins that channel and plays it.
 
 The system is three repositories:
@@ -181,6 +181,7 @@ src/
 │   │   ├── join.ts
 │   │   ├── create.ts
 │   │   ├── michi.ts, feed.ts, pet.ts, rename.ts   Michi care (thin: rules are in game/)
+│   │   ├── leaderboard.ts      /leaderboard: top 10 of this server + the caller's rank
 │   │   ├── michiHelpers.ts     getCallerMichi(): load the caller's User or ask for /create
 │   │   └── soundboard.ts       /soundboard: button per sound (customId `sound:<file>`)
 │   ├── buttons/                Button click handlers, routed by customId prefix
@@ -192,6 +193,7 @@ src/
 │
 ├── game/                       Pure Michi care rules (decay, cooldowns, XP): no Discord, no DB
 │   ├── index.ts
+│   ├── leaderboard.ts          rankMichis(), findRank(): sort + rank (used by the command and the API)
 │   └── rules.ts                ★ All tuning numbers (GAME) + applyDecay/feed/pet
 │
 ├── voice/                      Audio and voice connections (no Discord commands here)
@@ -211,12 +213,14 @@ src/
 │   │   └── requireReady.ts     503 until the Discord client is logged in
 │   └── routes/
 │       ├── guilds.ts           GET /guilds, GET /guilds/:userId
+│       ├── leaderboard.ts      GET /leaderboard?guildId=
 │       ├── play.ts             POST /play
 │       └── sounds.ts           GET /audios
 │
 └── db/                         Persistence (Sequelize + SQLite)
     ├── index.ts                connectDatabase(); re-exports models
     ├── sequelize.ts            The Sequelize instance
+    ├── leaderboard.ts          getGuildLeaderboard(guild): users who are members of the guild, ranked
     └── models/
         └── User.ts             A user's Michi profile
 
@@ -234,9 +238,9 @@ Modules depend in one direction only:
 flowchart TD
     index[index.ts] --> discord & api & db & config
     discord[discord/] --> voice & db & game & config
-    api[api/] --> voice & config
+    api[api/] --> voice & db & config
     voice[voice/] --> config
-    db[db/] --> config
+    db[db/] --> game & config
     game[game/]
     config[config.ts]
 ```
@@ -337,6 +341,7 @@ There are two hops. The **browser ↔ dashboard** hop (`/api/bot/*`) is authenti
 | `GET /health` | no (public) | `{ status: "ok", discord: "ready" or "starting" }` | — |
 | `GET /audios` | no | `string[]`: file names in `assets/` | 401, 500 if the folder is unreadable |
 | `GET /guilds` | yes | raw discord.js guild objects (debugging only) | 401, 503 |
+| `GET /leaderboard?guildId=` | yes | `LeaderboardEntryDto[]` (top 50 of that guild's members, by level, XP, coins) | 400 no `guildId`, 401, 404 unknown guild, 503 |
 | `GET /guilds/:userId` | yes | `GuildDto[]` = `{ guildId, guildName, voiceChannels: {id, name}[] }`: only guilds shared with the user, and only voice channels they can view and connect to | 401, 503 |
 | `POST /play` `{ userId, channelId, sound }` | yes | `{ channelId, sound }`. The bot joins, plays, and leaves | 400 missing userId or unknown sound, 401, 403 user can't join the channel, 404 not a voice channel, 503 |
 

@@ -1,12 +1,14 @@
 import { ChannelType, Client, Collection } from "discord.js";
 import request from "supertest";
 import { createApp } from "../src/api/app";
+import { getGuildLeaderboard } from "../src/db";
 import { connectToChannel, playSound } from "../src/voice";
 
 // Don't touch real voice connections in tests
 jest.mock("../src/voice/connection", () => ({
   connectToChannel: jest.fn(() => ({ fake: "connection" })),
 }));
+jest.mock("../src/db", () => ({ getGuildLeaderboard: jest.fn() }));
 jest.mock("../src/voice/player", () => ({ playSound: jest.fn() }));
 
 const SECRET = "test-secret";
@@ -201,6 +203,60 @@ describe("HTTP API", () => {
         .set(AUTH);
       expect(res.status).toBe(200);
       expect(res.text).toContain("swagger-ui");
+    });
+  });
+
+  describe("GET /leaderboard", () => {
+    const entry = {
+      userId: MEMBER_ID,
+      michiName: "Mochi",
+      level: 3,
+      xp: 10,
+      currency: 5,
+      rank: 1,
+    };
+
+    it("needs the secret (401)", async () => {
+      const res = await request(appFor()).get("/leaderboard?guildId=guild-1");
+      expect(res.status).toBe(401);
+    });
+
+    it("returns 503 when Discord is not ready", async () => {
+      const res = await request(appFor(fakeClient({ ready: false })))
+        .get("/leaderboard?guildId=guild-1")
+        .set(AUTH);
+      expect(res.status).toBe(503);
+    });
+
+    it("returns 400 without guildId", async () => {
+      const res = await request(appFor()).get("/leaderboard").set(AUTH);
+      expect(res.status).toBe(400);
+    });
+
+    it("returns 404 for a guild the bot is not in", async () => {
+      const res = await request(appFor())
+        .get("/leaderboard?guildId=other")
+        .set(AUTH);
+      expect(res.status).toBe(404);
+      expect(getGuildLeaderboard).not.toHaveBeenCalled();
+    });
+
+    it("ranks that guild's members only, capped at 50", async () => {
+      const many = Array.from({ length: 60 }, (_, i) => ({
+        ...entry,
+        userId: `u${i}`,
+        rank: i + 1,
+      }));
+      jest.mocked(getGuildLeaderboard).mockResolvedValue(many);
+      const res = await request(appFor())
+        .get("/leaderboard?guildId=guild-1")
+        .set(AUTH);
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(50);
+      expect(res.body[0]).toEqual({ ...entry, userId: "u0" });
+      expect(jest.mocked(getGuildLeaderboard).mock.calls[0][0]).toMatchObject({
+        id: "guild-1",
+      });
     });
   });
 });

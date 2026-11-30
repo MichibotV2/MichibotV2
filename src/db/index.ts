@@ -2,6 +2,7 @@ import { config } from "../config";
 import { sequelize } from "./sequelize";
 // Import every model here so sync() knows about it
 export { User } from "./models/User";
+export { getGuildLeaderboard } from "./leaderboard";
 
 /**
  * Connects to SQLite and creates/updates tables to match the models.

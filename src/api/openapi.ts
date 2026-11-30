@@ -57,6 +57,18 @@ export const openApiSpec = {
         },
         required: ["guildId", "guildName", "voiceChannels"],
       },
+      LeaderboardEntry: {
+        type: "object",
+        properties: {
+          userId: { type: "string" },
+          michiName: { type: "string" },
+          level: { type: "integer" },
+          xp: { type: "integer" },
+          currency: { type: "integer" },
+          rank: { type: "integer", description: "1 = best" },
+        },
+        required: ["userId", "michiName", "level", "xp", "currency", "rank"],
+      },
       PlayRequest: {
         type: "object",
         properties: {
@@ -150,6 +162,37 @@ export const openApiSpec = {
             },
           },
           "401": unauthorized,
+          "503": error("Discord client is not ready"),
+        },
+      },
+    },
+    "/leaderboard": {
+      get: {
+        summary: "Top 50 Michis among the members of a guild",
+        parameters: [
+          {
+            name: "guildId",
+            in: "query",
+            required: true,
+            schema: { type: "string" },
+            description: "Discord guild ID (the bot must be in it)",
+          },
+        ],
+        responses: {
+          "200": {
+            description: "Sorted by level, XP, then coins",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "array",
+                  items: { $ref: "#/components/schemas/LeaderboardEntry" },
+                },
+              },
+            },
+          },
+          "400": error("Missing guildId"),
+          "401": unauthorized,
+          "404": error("The bot is not in that guild"),
           "503": error("Discord client is not ready"),
         },
       },

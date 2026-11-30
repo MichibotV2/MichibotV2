@@ -5,6 +5,7 @@ import { openApiSpec } from "./openapi";
 import { requireApiKey } from "./middleware/requireApiKey";
 import { requireReady } from "./middleware/requireReady";
 import { guildsRouter } from "./routes/guilds";
+import { leaderboardRouter } from "./routes/leaderboard";
 import { playRouter } from "./routes/play";
 import { soundsRouter } from "./routes/sounds";
 
@@ -49,6 +50,7 @@ export const createApp = (client: Client, { apiSecret }: AppOptions) => {
 
   app.use("/audios", soundsRouter());
   app.use("/guilds", requireReady(client), guildsRouter(client));
+  app.use("/leaderboard", requireReady(client), leaderboardRouter(client));
   app.use("/play", requireReady(client), playRouter(client));
 
   return app;
