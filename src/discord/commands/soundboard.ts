@@ -19,7 +19,7 @@ const MAX_CUSTOM_ID_LENGTH = 100;
 const MAX_LABEL_LENGTH = 80;
 
 /** Label shown on a button: the file name without its extension. */
-const soundLabel = (sound: string) =>
+export const soundLabel = (sound: string) =>
   sound.replace(/\.[^.]+$/, "").slice(0, MAX_LABEL_LENGTH);
 
 /**

@@ -19,9 +19,11 @@ export const create: Command = {
     const welcome = created
       ? `Welcome, ${interaction.user.username}! Your Michi has been created.\n`
       : "";
+    // Rows can also be auto-created by /guess with the Discord name as michiName
+    const hint = created ? "" : "\nRename it with `/rename`";
 
     await interaction.editReply(
-      `${welcome}Michi Name: ${user.michiName}\nCurrency: ${user.currency}\nLevel: ${user.level}`,
+      `${welcome}Michi Name: ${user.michiName}\nCurrency: ${user.currency}\nLevel: ${user.level}${hint}`,
     );
   },
 };

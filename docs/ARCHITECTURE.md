@@ -19,7 +19,7 @@ How the Michibot system fits together, how each part is organized, and where to 
 
 Michibot is a cat-themed Discord bot. People use it in two ways:
 
-1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/michi`, `/feed`, `/pet`, `/rename`, `/leaderboard`, `/soundboard`). The bot also meows on its own when someone joins or leaves a voice channel.
+1. **In Discord:** slash commands (`/ping`, `/join`, `/create`, `/michi`, `/feed`, `/pet`, `/rename`, `/leaderboard`, `/soundboard`, `/guess`). The bot also meows on its own when someone joins or leaves a voice channel.
 2. **On the web:** a soundboard where you sign in with Discord, pick a server and a voice channel, and click a sound. The bot joins that channel and plays it.
 
 The system is three repositories:
@@ -147,6 +147,10 @@ Slash commands must be **registered** with Discord before they appear in the cli
 - **Someone joins or leaves a voice channel:** `events/voiceStateUpdate.ts` makes the bot join that channel and play `meow.mp3` (joined) or `sad-meow.mp3` (left). The bot ignores its own voice changes. It stays connected afterwards.
 - **`/join` inactivity monitor:** `voice/inactivityMonitor.ts` listens to who is speaking. Every 5 s it checks whether anyone has been silent for more than 90 s, and if so plays `darkusmeow2.mp3`. There is one monitor per guild. Running `/join` again replaces it, and it stops by itself when the voice connection is destroyed.
 
+### 2.3b `/guess` (Guess the meow)
+
+`/guess` starts a round in `game/guessRound.ts` (one per guild, in memory), plays the answer in the caller's voice channel and posts 4 buttons (`guess:<roundId>:<sound>`). The first correct click wins 10 coins (`User.currency`; the row is created if needed); wrong clickers are blocked for the round; after 20 s the answer is revealed. The bot leaves the channel when the round ends, unless a `/join` inactivity monitor is running in that guild.
+
 ### 2.4 Startup (`src/index.ts`)
 
 ```
@@ -183,16 +187,19 @@ src/
 │   │   ├── michi.ts, feed.ts, pet.ts, rename.ts   Michi care (thin: rules are in game/)
 │   │   ├── leaderboard.ts      /leaderboard: top 10 of this server + the caller's rank
 │   │   ├── michiHelpers.ts     getCallerMichi(): load the caller's User or ask for /create
+│   │   ├── guess.ts            /guess: "Guess the meow" mini-game (customId `guess:<roundId>:<sound>`)
 │   │   └── soundboard.ts       /soundboard: button per sound (customId `sound:<file>`)
 │   ├── buttons/                Button click handlers, routed by customId prefix
-│   │   ├── index.ts            ★ Button registry: add new prefixes (e.g. `guess:`) here
+│   │   ├── index.ts            ★ Button registry: add new prefixes here
+│   │   ├── guess.ts            `guess:` buttons: first correct click wins coins
 │   │   └── sound.ts            `sound:` buttons: join the clicker's channel, play, leave
 │   └── events/                 One file per Discord event handler
 │       ├── interactionCreate.ts   Routes slash commands to commands/ and buttons to buttons/
 │       └── voiceStateUpdate.ts    Join/leave meows
 │
-├── game/                       Pure Michi care rules (decay, cooldowns, XP): no Discord, no DB
+├── game/                       Pure game rules (Michi care, guess rounds): no Discord, no DB
 │   ├── index.ts
+│   ├── guessRound.ts           Guess the meow: pickOptions(), round state machine, one round per guild (in memory)
 │   ├── leaderboard.ts          rankMichis(), findRank(): sort + rank (used by the command and the API)
 │   └── rules.ts                ★ All tuning numbers (GAME) + applyDecay/feed/pet
 │
