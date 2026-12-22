@@ -405,6 +405,8 @@ Only variables starting with `NEXT_PUBLIC_` reach the browser. **Never** give a 
 
 Both repos run `npm run check` and `npm run build` on every PR to `dev`, `pre` and `master` (`.github/workflows/pr.yml`).
 
+A PR review agent is available as a template in `docs/workflows/claude-review.yml` (a maintainer copies it to `.github/workflows/`); its rules are in CLAUDE.md → "Reviewing a PR".
+
 What isn't tested automatically: real voice playback, and the Discord events themselves. Test those by hand in a Discord server (see the README).
 
 **Patterns to copy:**
