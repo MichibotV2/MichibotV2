@@ -1,6 +1,7 @@
 import { create } from "./create";
 import { feed } from "./feed";
 import { guess } from "./guess";
+import { invite } from "./invite";
 import { join } from "./join";
 import { leaderboard } from "./leaderboard";
 import { michi } from "./michi";
@@ -25,6 +26,7 @@ export const commands: Command[] = [
   soundboard,
   leaderboard,
   guess,
+  invite,
 ];
 
 /** Finds a registered slash command by name, or undefined if there is none. */
